@@ -1,0 +1,1325 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f766e" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Seyahat Planı" />
+  <title>Seyahat Planı — Gezi, Bütçe ve Bavul Asistanı</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #f8faf9;
+      color: #0f172a;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .pb-safe { padding-bottom: calc(5.25rem + env(safe-area-inset-bottom, 0px)); }
+    .nav-safe { padding-bottom: env(safe-area-inset-bottom, 0px); }
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #fff !important; }
+      .pb-safe { padding-bottom: 0 !important; }
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased">
+  <!-- Header -->
+  <header class="sticky top-0 z-30 border-b border-slate-200/80 bg-white/95 backdrop-blur no-print">
+    <div class="mx-auto flex max-w-4xl items-center justify-between gap-3 px-4 py-3">
+      <div class="flex min-w-0 items-center gap-2.5">
+        <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-teal-700 text-white shadow-sm">
+          <i data-lucide="compass" class="h-5 w-5"></i>
+        </div>
+        <div class="min-w-0">
+          <h1 class="truncate text-sm font-extrabold tracking-tight text-slate-900 sm:text-base">Seyahat Planı</h1>
+          <p id="headerSubtitle" class="truncate text-[11px] font-medium text-slate-500">Yükleniyor...</p>
+        </div>
+      </div>
+
+      <div class="flex shrink-0 items-center gap-1.5">
+        <button id="openTripListBtn" type="button" class="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-100">
+          <i data-lucide="folder-kanban" class="h-3.5 w-3.5 text-teal-700"></i>
+          <span class="hidden sm:inline">Seyahatler</span>
+        </button>
+        <button id="newTripBtn" type="button" class="inline-flex items-center gap-1.5 rounded-xl bg-teal-700 px-3 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-teal-800">
+          <i data-lucide="plus" class="h-3.5 w-3.5"></i>
+          <span>Yeni</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="mx-auto max-w-4xl px-4 pt-4 pb-safe">
+    <!-- Hero Summary Card -->
+    <section id="heroCard" class="mb-4 rounded-2xl bg-gradient-to-br from-teal-700 via-teal-800 to-emerald-900 p-4 text-white shadow-sm sm:p-5">
+      <div class="flex flex-wrap items-start justify-between gap-3">
+        <div class="min-w-0 flex-1">
+          <div class="flex flex-wrap items-center gap-2">
+            <span id="countdownBadge" class="inline-flex items-center gap-1 rounded-full bg-white/15 px-2.5 py-0.5 text-[11px] font-semibold text-teal-50"></span>
+            <span id="travelerBadge" class="inline-flex items-center gap-1 rounded-full bg-white/15 px-2.5 py-0.5 text-[11px] font-semibold text-teal-50"></span>
+          </div>
+          <h2 id="tripTitle" class="mt-2 truncate text-xl font-extrabold tracking-tight sm:text-2xl"></h2>
+          <p id="tripMeta" class="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-teal-100"></p>
+        </div>
+
+        <div class="flex shrink-0 items-center gap-1.5 no-print">
+          <button id="editTripBtn" type="button" title="Seyahati Düzenle" class="flex h-9 w-9 items-center justify-center rounded-xl bg-white/15 text-white transition hover:bg-white/25">
+            <i data-lucide="pencil" class="h-4 w-4"></i>
+          </button>
+          <button id="exportTripBtn" type="button" title="Yedek İndir / Yazdır" class="flex h-9 w-9 items-center justify-center rounded-xl bg-white/15 text-white transition hover:bg-white/25">
+            <i data-lucide="share-2" class="h-4 w-4"></i>
+          </button>
+        </div>
+      </div>
+
+      <div class="mt-4 grid grid-cols-3 gap-2 sm:gap-3">
+        <div class="rounded-xl bg-white/10 px-3 py-2.5">
+          <p class="text-[10px] font-medium uppercase tracking-wide text-teal-100">Aktiviteler</p>
+          <p id="statActivities" class="mt-0.5 text-base font-extrabold sm:text-lg">0/0</p>
+        </div>
+        <div class="rounded-xl bg-white/10 px-3 py-2.5">
+          <p class="text-[10px] font-medium uppercase tracking-wide text-teal-100">Bütçe</p>
+          <p id="statBudget" class="mt-0.5 truncate text-base font-extrabold sm:text-lg">0 ₺</p>
+        </div>
+        <div class="rounded-xl bg-white/10 px-3 py-2.5">
+          <p class="text-[10px] font-medium uppercase tracking-wide text-teal-100">Bavul</p>
+          <p id="statPacking" class="mt-0.5 text-base font-extrabold sm:text-lg">%0</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Dynamic Tab Content -->
+    <div id="tabContent"></div>
+  </main>
+
+  <!-- Mobile & Desktop Bottom Navigation -->
+  <nav class="fixed bottom-0 left-0 right-0 z-30 border-t border-slate-200 bg-white/95 backdrop-blur nav-safe no-print">
+    <div class="mx-auto grid max-w-4xl grid-cols-4 px-2 py-1.5">
+      <button type="button" data-tab="plan" class="nav-btn flex flex-col items-center justify-center gap-0.5 rounded-xl py-1.5 text-[11px] font-semibold transition">
+        <i data-lucide="calendar-days" class="h-5 w-5"></i>
+        <span>Plan</span>
+      </button>
+      <button type="button" data-tab="budget" class="nav-btn flex flex-col items-center justify-center gap-0.5 rounded-xl py-1.5 text-[11px] font-semibold transition">
+        <i data-lucide="wallet" class="h-5 w-5"></i>
+        <span>Bütçe</span>
+      </button>
+      <button type="button" data-tab="packing" class="nav-btn flex flex-col items-center justify-center gap-0.5 rounded-xl py-1.5 text-[11px] font-semibold transition">
+        <i data-lucide="luggage" class="h-5 w-5"></i>
+        <span>Bavul</span>
+      </button>
+      <button type="button" data-tab="notes" class="nav-btn flex flex-col items-center justify-center gap-0.5 rounded-xl py-1.5 text-[11px] font-semibold transition">
+        <i data-lucide="notebook-pen" class="h-5 w-5"></i>
+        <span>Notlar</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Trip Modal (Create / Edit) -->
+  <div id="tripModal" class="fixed inset-0 z-50 hidden items-end justify-center bg-slate-900/50 p-0 backdrop-blur-xs sm:items-center sm:p-4 no-print">
+    <div class="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-t-3xl bg-white p-5 shadow-xl sm:rounded-3xl">
+      <div class="mb-4 flex items-center justify-between">
+        <h3 id="tripModalTitle" class="text-base font-extrabold text-slate-900">Yeni Seyahat</h3>
+        <button type="button" data-close-modal="tripModal" class="flex h-8 w-8 items-center justify-center rounded-full bg-slate-100 text-slate-600 hover:bg-slate-200">
+          <i data-lucide="x" class="h-4 w-4"></i>
+        </button>
+      </div>
+      <form id="tripForm" class="space-y-3.5">
+        <input type="hidden" id="tripFormId" />
+        <div>
+          <label class="mb-1 block text-xs font-semibold text-slate-700">Seyahat Adı</label>
+          <input id="tName" required type="text" placeholder="Örn. Ege Turu, Roma Hafta Sonu" class="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm focus:border-teal-600 focus:outline-none" />
+        </div>
+        <div>
+          <label class="mb-1 block text-xs font-semibold text-slate-700">Hedef Şehir / Ülke</label>
+          <input id="tDestination" required type="text" placeholder="Örn. İzmir / Çeşme" class="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm focus:border-teal-600 focus:outline-none" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="mb-1 block text-xs font-semibold text-slate-700">Başlangıç</label>
+            <input id="tStart" required type="date" class="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm focus:border-teal-600 focus:outline-none" />
+          </div>
+          <div>
+            <label class="mb-1 block text-xs font-semibold text-slate-700">Bitiş</label>
+            <input id="tEnd" required type="date" class="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm focus:border-teal-600 focus:outline-none" />
+          </div>
+        </div>
+        <div class="grid grid-cols-3 gap-3">
+          <div class="col-span-1">
+            <label class="mb-1 block text-xs font-semibold text-slate-700">Kişi</label>
+            <input id="tTravelers" type="number" min="1" max="50" value="2" class="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm focus:border-teal-600 focus:outline-none" />
+          </div>
+          <div class="col-span-1">
+            <label class="mb-1 block text-xs font-semibold text-slate-700">Bütçe</label>
+            <input id="tBudget" type="number" min="0" step="50" placeholder="15000" class="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm focus:border-teal-600 focus:outline-none" />
+          </div>
+          <div class="col-span-1">
+            <label class="mb-1 block text-xs font-semibold text-slate-700">Para Birimi</label>
+            <select id="tCurrency" class="w-full rounded-xl border border-slate-200 bg-white px-2.5 py-2.5 text-sm focus:border-teal-600 focus:outline-none">
+              <option value="₺">₺ TRY</option>
+              <option value="€">€ EUR</option>
+              <option value="$">$ USD</option>
+              <option value="£">£ GBP</option>
+            </select>
+          </div>
+        </div>
+        <div class="flex items-center justify-end gap-2 pt-2">
+          <button type="button" data-close-modal="tripModal" class="rounded-xl border border-slate-200 px-4 py-2.5 text-xs font-semibold text-slate-700 hover:bg-slate-50">Vazgeç</button>
+          <button type="submit" class="rounded-xl bg-teal-700 px-5 py-2.5 text-xs font-semibold text-white hover:bg-teal-800">Kaydet</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Trip Switcher Modal -->
+  <div id="tripListModal" class="fixed inset-0 z-50 hidden items-end justify-center bg-slate-900/50 p-0 backdrop-blur-xs sm:items-center sm:p-4 no-print">
+    <div class="max-h-[85vh] w-full max-w-lg overflow-y-auto rounded-t-3xl bg-white p-5 shadow-xl sm:rounded-3xl">
+      <div class="mb-4 flex items-center justify-between">
+        <h3 class="text-base font-extrabold text-slate-900">Seyahatlerim</h3>
+        <button type="button" data-close-modal="tripListModal" class="flex h-8 w-8 items-center justify-center rounded-full bg-slate-100 text-slate-600 hover:bg-slate-200">
+          <i data-lucide="x" class="h-4 w-4"></i>
+        </button>
+      </div>
+      <div id="tripListBody" class="space-y-2.5"></div>
+      <div class="mt-4 flex flex-wrap gap-2 border-t border-slate-100 pt-4">
+        <label class="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100">
+          <i data-lucide="upload" class="h-3.5 w-3.5"></i>
+          <span>JSON İçe Aktar</span>
+          <input id="importJsonInput" type="file" accept="application/json,.json" class="hidden" />
+        </label>
+        <button id="exportAllBtn" type="button" class="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100">
+          <i data-lucide="download" class="h-3.5 w-3.5"></i>
+          <span>Tümünü Yedekle</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Activity Modal -->
+  <div id="activityModal" class="fixed inset-0 z-50 hidden items-end justify-center bg-slate-900/50 p-0 backdrop-blur-xs sm:items-center sm:p-4 no-print">
+    <div class="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-t-3xl bg-white p-5 shadow-xl sm:rounded-3xl">
+      <div class="mb-4 flex items-center justify-between">
+        <h3 id="activityModalTitle" class="text-base font-extrabold text-slate-900">Plan Ekle</h3>
+        <button type="button" data-close-modal="activityModal" class="flex h-8 w-8 items-center justify-center rounded-full bg-slate-100 text-slate-600 hover:bg-slate-200">
+          <i data-lucide="x" class="h-4 w-4"></i>
+        </button>
+      </div>
+      <form id="activityForm" class="space-y-3.5">
+        <input type="hidden" id="actId" />
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="mb-1 block text-xs font-semibold text-slate-700">Saat</label>
+            <input id="actTime" type="time" value="10:00" class="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm focus:border-teal-600 focus:outline-none" />
+          </div>
+          <div>
+            <label class="mb-1 block text-xs font-semibold text-slate-700">Kategori</label>
+            <select id="actCategory" class="w-full rounded-xl border border-slate-200 bg-white px-2.5 py-2.5 text-sm focus:border-teal-600 focus:outline-none">
+              <option value="sightseeing">Gezi</option>
+              <option value="food">Yeme-İçme</option>
+              <option value="transport">Ulaşım</option>
+              <option value="stay">Konaklama</option>
+              <option value="activity">Etkinlik</option>
+              <option value="shopping">Alışveriş</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="mb-1 block text-xs font-semibold text-slate-700">Başlık</label>
+          <input id="actTitle" required type="text" placeholder="Örn. Müze Ziyareti, Sahil Yürüyüşü" class="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm focus:border-teal-600 focus:outline-none" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="mb-1 block text-xs font-semibold text-slate-700">Konum</label>
+            <input id="actLocation" type="text" placeholder="Örn. Merkez / Semt" class="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm focus:border-teal-600 focus:outline-none" />
+          </div>
+          <div>
+            <label class="mb-1 block text-xs font-semibold text-slate-700">Tahmini Tutar</label>
+            <input id="actCost" type="number" min="0" step="10" placeholder="0" class="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm focus:border-teal-600 focus:outline-none" />
+          </div>
+        </div>
+        <div>
+          <label class="mb-1 block text-xs font-semibold text-slate-700">Not (opsiyonel)</label>
+          <textarea id="actNote" rows="2" placeholder="Bilet kodu, ipucu veya hatırlatma..." class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-teal-600 focus:outline-none"></textarea>
+        </div>
+        <div class="flex items-center justify-end gap-2 pt-2">
+          <button type="button" data-close-modal="activityModal" class="rounded-xl border border-slate-200 px-4 py-2.5 text-xs font-semibold text-slate-700 hover:bg-slate-50">Vazgeç</button>
+          <button type="submit" class="rounded-xl bg-teal-700 px-5 py-2.5 text-xs font-semibold text-white hover:bg-teal-800">Kaydet</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Export / Share Modal -->
+  <div id="exportModal" class="fixed inset-0 z-50 hidden items-end justify-center bg-slate-900/50 p-0 backdrop-blur-xs sm:items-center sm:p-4 no-print">
+    <div class="w-full max-w-sm rounded-t-3xl bg-white p-5 shadow-xl sm:rounded-3xl">
+      <div class="mb-3 flex items-center justify-between">
+        <h3 class="text-base font-extrabold text-slate-900">Dışa Aktar</h3>
+        <button type="button" data-close-modal="exportModal" class="flex h-8 w-8 items-center justify-center rounded-full bg-slate-100 text-slate-600 hover:bg-slate-200">
+          <i data-lucide="x" class="h-4 w-4"></i>
+        </button>
+      </div>
+      <div class="space-y-2">
+        <button id="copySummaryBtn" type="button" class="flex w-full items-center gap-3 rounded-xl border border-slate-200 px-4 py-3 text-left text-sm font-semibold text-slate-800 hover:bg-slate-50">
+          <i data-lucide="copy" class="h-4 w-4 text-teal-700"></i>
+          <span>Özet Metni Kopyala</span>
+        </button>
+        <button id="downloadTripJsonBtn" type="button" class="flex w-full items-center gap-3 rounded-xl border border-slate-200 px-4 py-3 text-left text-sm font-semibold text-slate-800 hover:bg-slate-50">
+          <i data-lucide="file-json" class="h-4 w-4 text-teal-700"></i>
+          <span>JSON Yedek İndir</span>
+        </button>
+        <button id="printTripBtn" type="button" class="flex w-full items-center gap-3 rounded-xl border border-slate-200 px-4 py-3 text-left text-sm font-semibold text-slate-800 hover:bg-slate-50">
+          <i data-lucide="printer" class="h-4 w-4 text-teal-700"></i>
+          <span>Yazdır / PDF Kaydet</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Confirm Modal -->
+  <div id="confirmModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 p-4 backdrop-blur-xs no-print">
+    <div class="w-full max-w-xs rounded-2xl bg-white p-5 shadow-xl">
+      <h3 id="confirmTitle" class="text-sm font-extrabold text-slate-900">Emin misin?</h3>
+      <p id="confirmMessage" class="mt-1.5 text-xs leading-relaxed text-slate-600"></p>
+      <div class="mt-4 flex justify-end gap-2">
+        <button id="confirmCancelBtn" type="button" class="rounded-xl border border-slate-200 px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50">Vazgeç</button>
+        <button id="confirmOkBtn" type="button" class="rounded-xl bg-rose-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-rose-700">Sil</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="pointer-events-none fixed left-1/2 top-16 z-50 hidden -translate-x-1/2 rounded-full bg-slate-900 px-4 py-2 text-xs font-semibold text-white shadow-lg no-print"></div>
+
+  <script>
+    (() => {
+      const STORAGE_KEY = 'seyahat_plani_v1';
+
+      const ACT_CATEGORIES = {
+        sightseeing: { label: 'Gezi', icon: 'camera', badge: 'bg-sky-50 text-sky-700 border-sky-200' },
+        food: { label: 'Yeme-İçme', icon: 'utensils', badge: 'bg-amber-50 text-amber-700 border-amber-200' },
+        transport: { label: 'Ulaşım', icon: 'plane', badge: 'bg-indigo-50 text-indigo-700 border-indigo-200' },
+        stay: { label: 'Konaklama', icon: 'bed-double', badge: 'bg-emerald-50 text-emerald-700 border-emerald-200' },
+        activity: { label: 'Etkinlik', icon: 'sparkles', badge: 'bg-purple-50 text-purple-700 border-purple-200' },
+        shopping: { label: 'Alışveriş', icon: 'shopping-bag', badge: 'bg-rose-50 text-rose-700 border-rose-200' }
+      };
+
+      const PACK_CATEGORIES = ['Giyim', 'Belgeler & Para', 'Elektronik', 'Kişisel Bakım', 'Diğer'];
+
+      const PRESET_PACKING = [
+        { category: 'Belgeler & Para', text: 'Kimlik / Pasaport' },
+        { category: 'Belgeler & Para', text: 'Ulaşım ve otel rezervasyonları' },
+        { category: 'Belgeler & Para', text: 'Banka kartı & nakit' },
+        { category: 'Elektronik', text: 'Telefon şarj aleti' },
+        { category: 'Elektronik', text: 'Powerbank & kulaklık' },
+        { category: 'Kişisel Bakım', text: 'Diş fırçası & macun' },
+        { category: 'Kişisel Bakım', text: 'Güneş kremi / lip balm' },
+        { category: 'Kişisel Bakım', text: 'Temel ilaçlar & yara bandı' },
+        { category: 'Giyim', text: 'Rahat yürüyüş ayakkabısı' },
+        { category: 'Giyim', text: 'Hava durumuna uygun üstlük' },
+        { category: 'Giyim', text: 'Pijama & yedek çorap' },
+        { category: 'Diğer', text: 'Güneş gözlüğü & su matarası' }
+      ];
+
+      function uid() {
+        return 'id_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7);
+      }
+
+      function addDaysIso(baseIso, offset) {
+        const [y, m, d] = baseIso.split('-').map(Number);
+        const dt = new Date(y, m - 1, d);
+        dt.setDate(dt.getDate() + offset);
+        return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
+      }
+
+      function todayIso() {
+        const d = new Date();
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      }
+
+      function daysBetween(startIso, endIso) {
+        const [y1, m1, d1] = startIso.split('-').map(Number);
+        const [y2, m2, d2] = endIso.split('-').map(Number);
+        const a = new Date(y1, m1 - 1, d1);
+        const b = new Date(y2, m2 - 1, d2);
+        return Math.round((b - a) / 86400000);
+      }
+
+      function formatDateTr(iso) {
+        if (!iso) return '';
+        const months = ['Oca', 'Şub', 'Mar', 'Nis', 'May', 'Haz', 'Tem', 'Ağu', 'Eyl', 'Eki', 'Kas', 'Ara'];
+        const [y, m, d] = iso.split('-').map(Number);
+        return `${d} ${months[m - 1]} ${y}`;
+      }
+
+      function formatShortDayTr(iso) {
+        const days = ['Paz', 'Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt'];
+        const months = ['Oca', 'Şub', 'Mar', 'Nis', 'May', 'Haz', 'Tem', 'Ağu', 'Eyl', 'Eki', 'Kas', 'Ara'];
+        const [y, m, d] = iso.split('-').map(Number);
+        const dt = new Date(y, m - 1, d);
+        return `${d} ${months[m - 1]} ${days[dt.getDay()]}`;
+      }
+
+      function formatMoney(amount, currency) {
+        const n = Number(amount) || 0;
+        return `${n.toLocaleString('tr-TR', { maximumFractionDigits: 0 })} ${currency || '₺'}`;
+      }
+
+      function esc(str) {
+        return String(str ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function createSampleTrip() {
+        const start = addDaysIso(todayIso(), 14);
+        const end = addDaysIso(start, 2);
+        return {
+          id: uid(),
+          name: 'Hafta Sonu Gezisi (Örnek)',
+          destination: 'Örnek Rota',
+          startDate: start,
+          endDate: end,
+          travelers: 2,
+          budget: 12000,
+          currency: '₺',
+          extraDays: 0,
+          activities: [
+            { id: uid(), day: 1, time: '09:30', category: 'transport', title: 'Varış ve otele bırakma', location: 'Şehir Merkezi', cost: 0, note: 'Örnek kayıt — düzenleyebilir veya silebilirsin.', done: false },
+            { id: uid(), day: 1, time: '11:00', category: 'sightseeing', title: 'Tarihi merkez yürüyüşü', location: 'Eski Şehir', cost: 0, note: '', done: false },
+            { id: uid(), day: 1, time: '13:30', category: 'food', title: 'Öğle yemeği', location: 'Merkez', cost: 850, note: 'Örnek tahmini tutar', done: false },
+            { id: uid(), day: 1, time: '18:30', category: 'activity', title: 'Gün batımı seyir noktası', location: 'Seyir Tepesi', cost: 0, note: '', done: false },
+            { id: uid(), day: 2, time: '10:00', category: 'sightseeing', title: 'Müze / sergi ziyareti', location: 'Kültür Bölgesi', cost: 400, note: 'Örnek tahmini tutar', done: false },
+            { id: uid(), day: 2, time: '15:00', category: 'shopping', title: 'Yerel pazar ve hediyelik', location: 'Çarşı', cost: 600, note: '', done: false },
+            { id: uid(), day: 3, time: '11:00', category: 'stay', title: 'Otelden çıkış', location: 'Otel', cost: 3500, note: 'Konaklama örnek tutarı', done: false },
+            { id: uid(), day: 3, time: '17:00', category: 'transport', title: 'Dönüş yolculuğu', location: 'Terminal / Havalimanı', cost: 1600, note: '', done: false }
+          ],
+          expenses: [
+            { id: uid(), title: 'Şehir içi ulaşım / taksi', category: 'transport', amount: 350, date: start }
+          ],
+          packing: [
+            { id: uid(), category: 'Belgeler & Para', text: 'Kimlik / Pasaport', checked: true },
+            { id: uid(), category: 'Belgeler & Para', text: 'Rezervasyon onayları', checked: false },
+            { id: uid(), category: 'Elektronik', text: 'Telefon şarj aleti & powerbank', checked: false },
+            { id: uid(), category: 'Giyim', text: 'Rahat yürüyüş ayakkabısı', checked: false },
+            { id: uid(), category: 'Kişisel Bakım', text: 'Diş fırçası & güneş kremi', checked: false }
+          ],
+          notes: {
+            stayInfo: '',
+            transportInfo: '',
+            emergency: '',
+            freeform: 'Bu örnek planı düzenleyebilir veya üstteki "Yeni" butonundan kendi seyahatini oluşturabilirsin.'
+          }
+        };
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed.trips) && parsed.trips.length > 0) {
+              return {
+                trips: parsed.trips,
+                activeTripId: parsed.activeTripId || parsed.trips[0].id
+              };
+            }
+          }
+        } catch (err) {
+          // ignore storage errors
+        }
+        const sample = createSampleTrip();
+        return { trips: [sample], activeTripId: sample.id };
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({
+            trips: state.trips,
+            activeTripId: state.activeTripId
+          }));
+        } catch (err) {
+          // ignore storage errors
+        }
+      }
+
+      const init = loadState();
+      const state = {
+        trips: init.trips,
+        activeTripId: init.activeTripId,
+        activeTab: 'plan',
+        activeDay: 1,
+        pendingConfirm: null
+      };
+
+      function getActiveTrip() {
+        let t = state.trips.find((x) => x.id === state.activeTripId);
+        if (!t) {
+          t = state.trips[0];
+          if (t) state.activeTripId = t.id;
+        }
+        return t;
+      }
+
+      function getTripDayCount(trip) {
+        const diff = daysBetween(trip.startDate, trip.endDate);
+        return Math.max(1, diff + 1) + (Number(trip.extraDays) || 0);
+      }
+
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.remove('hidden');
+        clearTimeout(showToast._timer);
+        showToast._timer = setTimeout(() => el.classList.add('hidden'), 2200);
+      }
+
+      function copyText(text) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(() => showToast('Kopyalandı')).catch(() => fallbackCopy(text));
+        } else {
+          fallbackCopy(text);
+        }
+      }
+
+      function fallbackCopy(text) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          showToast('Kopyalandı');
+        } catch (e) {
+          showToast('Kopyalanamadı');
+        }
+        document.body.removeChild(ta);
+      }
+
+      function openModal(id) {
+        const m = document.getElementById(id);
+        m.classList.remove('hidden');
+        m.classList.add('flex');
+      }
+
+      function closeModal(id) {
+        const m = document.getElementById(id);
+        m.classList.add('hidden');
+        m.classList.remove('flex');
+      }
+
+      function openConfirm(title, message, onOk) {
+        document.getElementById('confirmTitle').textContent = title;
+        document.getElementById('confirmMessage').textContent = message;
+        state.pendingConfirm = onOk;
+        openModal('confirmModal');
+      }
+
+      function refreshIcons() {
+        if (window.lucide && typeof window.lucide.createIcons === 'function') {
+          window.lucide.createIcons();
+        }
+      }
+
+      function renderHeaderAndHero(trip) {
+        const dayCount = getTripDayCount(trip);
+        if (state.activeDay > dayCount) state.activeDay = 1;
+
+        document.getElementById('headerSubtitle').textContent = `${state.trips.length} seyahat • ${trip.destination}`;
+        document.getElementById('tripTitle').textContent = trip.name;
+        document.getElementById('tripMeta').innerHTML = `
+          <span class="inline-flex items-center gap-1"><i data-lucide="map-pin" class="h-3.5 w-3.5"></i>${esc(trip.destination)}</span>
+          <span class="inline-flex items-center gap-1"><i data-lucide="calendar" class="h-3.5 w-3.5"></i>${esc(formatDateTr(trip.startDate))} – ${esc(formatDateTr(trip.endDate))} (${dayCount} gün)</span>
+        `;
+
+        const diffToStart = daysBetween(todayIso(), trip.startDate);
+        const diffToEnd = daysBetween(todayIso(), trip.endDate);
+        let badge = 'Tarih planlandı';
+        if (diffToStart > 0) badge = `${diffToStart} gün kaldı`;
+        else if (diffToEnd >= 0) badge = 'Seyahat devam ediyor';
+        else badge = 'Tamamlandı';
+        document.getElementById('countdownBadge').innerHTML = `<i data-lucide="clock" class="h-3 w-3"></i>${badge}`;
+        document.getElementById('travelerBadge').innerHTML = `<i data-lucide="users" class="h-3 w-3"></i>${Number(trip.travelers) || 1} kişi`;
+
+        const totalActs = trip.activities.length;
+        const doneActs = trip.activities.filter((a) => a.done).length;
+        document.getElementById('statActivities').textContent = `${doneActs}/${totalActs}`;
+
+        const actCost = trip.activities.reduce((s, a) => s + (Number(a.cost) || 0), 0);
+        const expCost = (trip.expenses || []).reduce((s, e) => s + (Number(e.amount) || 0), 0);
+        const totalSpent = actCost + expCost;
+        document.getElementById('statBudget').textContent = formatMoney(totalSpent, trip.currency);
+
+        const packTotal = (trip.packing || []).length;
+        const packDone = (trip.packing || []).filter((p) => p.checked).length;
+        const packPct = packTotal > 0 ? Math.round((packDone / packTotal) * 100) : 0;
+        document.getElementById('statPacking').textContent = `%${packPct}`;
+      }
+
+      function renderNav() {
+        document.querySelectorAll('.nav-btn').forEach((btn) => {
+          const active = btn.dataset.tab === state.activeTab;
+          btn.classList.toggle('text-teal-700', active);
+          btn.classList.toggle('bg-teal-50', active);
+          btn.classList.toggle('text-slate-500', !active);
+        });
+      }
+
+      function renderPlanTab(trip) {
+        const dayCount = getTripDayCount(trip);
+        const dayTabs = Array.from({ length: dayCount }, (_, i) => {
+          const dayNum = i + 1;
+          const dateIso = addDaysIso(trip.startDate, i);
+          const count = trip.activities.filter((a) => a.day === dayNum).length;
+          const active = dayNum === state.activeDay;
+          return `
+            <button type="button" data-select-day="${dayNum}" class="shrink-0 rounded-xl border px-3 py-2 text-left transition ${
+              active
+                ? 'border-teal-700 bg-teal-700 text-white shadow-xs'
+                : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+            }">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-extrabold">Gün ${dayNum}</span>
+                <span class="rounded-full px-1.5 py-0.5 text-[10px] font-bold ${active ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-600'}">${count}</span>
+              </div>
+              <div class="mt-0.5 text-[10px] ${active ? 'text-teal-100' : 'text-slate-500'}">${esc(formatShortDayTr(dateIso))}</div>
+            </button>
+          `;
+        }).join('');
+
+        const dayItems = trip.activities
+          .filter((a) => a.day === state.activeDay)
+          .sort((a, b) => (a.time || '').localeCompare(b.time || ''));
+
+        const itemsHtml = dayItems.length
+          ? dayItems.map((a) => {
+              const cat = ACT_CATEGORIES[a.category] || ACT_CATEGORIES.sightseeing;
+              return `
+                <article class="rounded-2xl border border-slate-200 bg-white p-3.5 shadow-2xs transition ${a.done ? 'opacity-65' : ''}">
+                  <div class="flex items-start gap-3">
+                    <button type="button" data-toggle-act="${a.id}" class="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-md border transition ${
+                      a.done ? 'border-teal-700 bg-teal-700 text-white' : 'border-slate-300 bg-white hover:border-teal-600'
+                    }" title="Tamamlandı olarak işaretle">
+                      ${a.done ? '<i data-lucide="check" class="h-3.5 w-3.5"></i>' : ''}
+                    </button>
+
+                    <div class="min-w-0 flex-1">
+                      <div class="flex flex-wrap items-center gap-1.5">
+                        <span class="rounded-lg bg-slate-100 px-2 py-0.5 text-[11px] font-bold text-slate-700">${esc(a.time || '--:--')}</span>
+                        <span class="inline-flex items-center gap-1 rounded-lg border px-2 py-0.5 text-[10px] font-semibold ${cat.badge}">
+                          <i data-lucide="${cat.icon}" class="h-3 w-3"></i>${esc(cat.label)}
+                        </span>
+                        ${Number(a.cost) > 0 ? `<span class="rounded-lg bg-amber-50 px-2 py-0.5 text-[10px] font-bold text-amber-800">${esc(formatMoney(a.cost, trip.currency))}</span>` : ''}
+                      </div>
+                      <h4 class="mt-1.5 text-sm font-bold text-slate-900 ${a.done ? 'line-through' : ''}">${esc(a.title)}</h4>
+                      ${a.location ? `<p class="mt-0.5 flex items-center gap-1 text-xs text-slate-500"><i data-lucide="map-pin" class="h-3 w-3 shrink-0"></i><span class="truncate">${esc(a.location)}</span></p>` : ''}
+                      ${a.note ? `<p class="mt-1.5 rounded-xl bg-slate-50 px-2.5 py-1.5 text-xs text-slate-600">${esc(a.note)}</p>` : ''}
+                    </div>
+
+                    <div class="flex shrink-0 items-center gap-1 no-print">
+                      <button type="button" data-edit-act="${a.id}" title="Düzenle" class="flex h-8 w-8 items-center justify-center rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700">
+                        <i data-lucide="pencil" class="h-3.5 w-3.5"></i>
+                      </button>
+                      <button type="button" data-del-act="${a.id}" title="Sil" class="flex h-8 w-8 items-center justify-center rounded-lg text-slate-400 hover:bg-rose-50 hover:text-rose-600">
+                        <i data-lucide="trash-2" class="h-3.5 w-3.5"></i>
+                      </button>
+                    </div>
+                  </div>
+                </article>
+              `;
+            }).join('')
+          : `
+            <div class="rounded-2xl border border-dashed border-slate-300 bg-white px-5 py-8 text-center">
+              <div class="mx-auto flex h-11 w-11 items-center justify-center rounded-2xl bg-teal-50 text-teal-700">
+                <i data-lucide="calendar-plus" class="h-5 w-5"></i>
+              </div>
+              <p class="mt-2.5 text-sm font-bold text-slate-800">Gün ${state.activeDay} henüz boş</p>
+              <p class="mt-1 text-xs text-slate-500">Bu güne durak, yemek veya etkinlik ekleyerek planını oluştur.</p>
+              <button type="button" data-open-add-act class="mt-3 inline-flex items-center gap-1.5 rounded-xl bg-teal-700 px-4 py-2 text-xs font-semibold text-white hover:bg-teal-800">
+                <i data-lucide="plus" class="h-3.5 w-3.5"></i>Plan Ekle
+              </button>
+            </div>
+          `;
+
+        return `
+          <div class="space-y-4">
+            <div class="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar">
+              ${dayTabs}
+              <button type="button" data-add-extra-day class="shrink-0 rounded-xl border border-dashed border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-600 hover:border-teal-600 hover:text-teal-700">
+                + Gün
+              </button>
+            </div>
+
+            <div class="flex items-center justify-between">
+              <div>
+                <h3 class="text-sm font-extrabold text-slate-900">Gün ${state.activeDay} — ${esc(formatShortDayTr(addDaysIso(trip.startDate, state.activeDay - 1)))}</h3>
+                <p class="text-xs text-slate-500">${dayItems.length} plan maddesi</p>
+              </div>
+              <button type="button" data-open-add-act class="inline-flex items-center gap-1.5 rounded-xl bg-teal-700 px-3.5 py-2 text-xs font-semibold text-white shadow-xs hover:bg-teal-800 no-print">
+                <i data-lucide="plus" class="h-3.5 w-3.5"></i>Ekle
+              </button>
+            </div>
+
+            <div class="space-y-2.5">${itemsHtml}</div>
+          </div>
+        `;
+      }
+
+      function renderBudgetTab(trip) {
+        const budget = Number(trip.budget) || 0;
+        const travelers = Math.max(1, Number(trip.travelers) || 1);
+
+        const categoryTotals = {};
+        Object.keys(ACT_CATEGORIES).forEach((k) => { categoryTotals[k] = 0; });
+
+        trip.activities.forEach((a) => {
+          const cat = ACT_CATEGORIES[a.category] ? a.category : 'sightseeing';
+          categoryTotals[cat] += Number(a.cost) || 0;
+        });
+        (trip.expenses || []).forEach((e) => {
+          const cat = ACT_CATEGORIES[e.category] ? e.category : 'activity';
+          categoryTotals[cat] += Number(e.amount) || 0;
+        });
+
+        const totalSpent = Object.values(categoryTotals).reduce((s, v) => s + v, 0);
+        const remaining = budget - totalSpent;
+        const pct = budget > 0 ? Math.min(100, Math.round((totalSpent / budget) * 100)) : 0;
+        const over = budget > 0 && totalSpent > budget;
+
+        const catRows = Object.entries(ACT_CATEGORIES).map(([key, info]) => {
+          const val = categoryTotals[key] || 0;
+          const share = totalSpent > 0 ? Math.round((val / totalSpent) * 100) : 0;
+          return `
+            <div>
+              <div class="flex items-center justify-between text-xs">
+                <span class="inline-flex items-center gap-1.5 font-semibold text-slate-700">
+                  <i data-lucide="${info.icon}" class="h-3.5 w-3.5 text-teal-700"></i>${esc(info.label)}
+                </span>
+                <span class="font-bold text-slate-900">${esc(formatMoney(val, trip.currency))} <span class="font-medium text-slate-400">(%${share})</span></span>
+              </div>
+              <div class="mt-1 h-2 overflow-hidden rounded-full bg-slate-100">
+                <div class="h-full rounded-full bg-teal-600 transition-all" style="width:${share}%"></div>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        const expenseRows = (trip.expenses || []).length
+          ? (trip.expenses || []).map((e) => {
+              const info = ACT_CATEGORIES[e.category] || ACT_CATEGORIES.activity;
+              return `
+                <div class="flex items-center justify-between gap-2 rounded-xl border border-slate-100 bg-slate-50 px-3 py-2.5">
+                  <div class="min-w-0">
+                    <p class="truncate text-xs font-bold text-slate-800">${esc(e.title)}</p>
+                    <p class="text-[11px] text-slate-500">${esc(info.label)}</p>
+                  </div>
+                  <div class="flex shrink-0 items-center gap-2">
+                    <span class="text-xs font-extrabold text-slate-900">${esc(formatMoney(e.amount, trip.currency))}</span>
+                    <button type="button" data-del-exp="${e.id}" class="flex h-7 w-7 items-center justify-center rounded-lg text-slate-400 hover:bg-rose-50 hover:text-rose-600 no-print">
+                      <i data-lucide="trash-2" class="h-3.5 w-3.5"></i>
+                    </button>
+                  </div>
+                </div>
+              `;
+            }).join('')
+          : `<p class="text-xs text-slate-400">Henüz ekstra harcama eklenmedi.</p>`;
+
+        return `
+          <div class="space-y-4">
+            <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-2xs">
+              <div class="flex flex-wrap items-end justify-between gap-2">
+                <div>
+                  <p class="text-xs font-semibold text-slate-500">Toplam Planlanan & Harcanan</p>
+                  <p class="mt-0.5 text-2xl font-extrabold text-slate-900">${esc(formatMoney(totalSpent, trip.currency))}</p>
+                </div>
+                <div class="text-right">
+                  <p class="text-xs font-semibold text-slate-500">${over ? 'Bütçe Aşımı' : 'Kalan Bütçe'}</p>
+                  <p class="mt-0.5 text-base font-extrabold ${over ? 'text-rose-600' : 'text-teal-700'}">
+                    ${budget > 0 ? esc(formatMoney(Math.abs(remaining), trip.currency)) : 'Hedef girilmedi'}
+                  </p>
+                </div>
+              </div>
+              <div class="mt-3 h-2.5 overflow-hidden rounded-full bg-slate-100">
+                <div class="h-full rounded-full transition-all ${over ? 'bg-rose-500' : 'bg-teal-600'}" style="width:${pct}%"></div>
+              </div>
+              <div class="mt-2.5 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600">
+                <span>Bütçe: <strong>${budget > 0 ? esc(formatMoney(budget, trip.currency)) : '—'}</strong></span>
+                <span>Kişi başı: <strong>${esc(formatMoney(totalSpent / travelers, trip.currency))}</strong> (${travelers} kişi)</span>
+              </div>
+            </div>
+
+            <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-2xs">
+              <h3 class="mb-3 text-sm font-extrabold text-slate-900">Kategori Dağılımı</h3>
+              <div class="space-y-3">${catRows}</div>
+            </div>
+
+            <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-2xs">
+              <h3 class="mb-3 text-sm font-extrabold text-slate-900">Ekstra Harcama Ekle</h3>
+              <form id="expenseForm" class="mb-4 grid grid-cols-1 gap-2 sm:grid-cols-12 no-print">
+                <input id="expTitle" required type="text" placeholder="Harcama adı (ör. Kahve, taksi)" class="rounded-xl border border-slate-200 px-3 py-2 text-xs focus:border-teal-600 focus:outline-none sm:col-span-5" />
+                <select id="expCategory" class="rounded-xl border border-slate-200 bg-white px-2.5 py-2 text-xs focus:border-teal-600 focus:outline-none sm:col-span-3">
+                  <option value="food">Yeme-İçme</option>
+                  <option value="transport">Ulaşım</option>
+                  <option value="sightseeing">Gezi</option>
+                  <option value="stay">Konaklama</option>
+                  <option value="activity">Etkinlik</option>
+                  <option value="shopping">Alışveriş</option>
+                </select>
+                <input id="expAmount" required type="number" min="1" step="1" placeholder="Tutar" class="rounded-xl border border-slate-200 px-3 py-2 text-xs focus:border-teal-600 focus:outline-none sm:col-span-2" />
+                <button type="submit" class="rounded-xl bg-teal-700 px-3 py-2 text-xs font-semibold text-white hover:bg-teal-800 sm:col-span-2">Ekle</button>
+              </form>
+              <div class="space-y-2">${expenseRows}</div>
+            </div>
+          </div>
+        `;
+      }
+
+      function renderPackingTab(trip) {
+        const items = trip.packing || [];
+        const total = items.length;
+        const done = items.filter((i) => i.checked).length;
+        const pct = total > 0 ? Math.round((done / total) * 100) : 0;
+
+        const grouped = PACK_CATEGORIES.map((cat) => {
+          const list = items.filter((i) => i.category === cat);
+          if (!list.length) return '';
+          return `
+            <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-2xs">
+              <div class="mb-2 flex items-center justify-between">
+                <h4 class="text-xs font-extrabold uppercase tracking-wide text-slate-600">${esc(cat)}</h4>
+                <span class="text-[11px] font-semibold text-slate-400">${list.filter((x) => x.checked).length}/${list.length}</span>
+              </div>
+              <div class="space-y-1.5">
+                ${list.map((item) => `
+                  <div class="flex items-center justify-between gap-2 rounded-xl px-2 py-1.5 hover:bg-slate-50">
+                    <button type="button" data-toggle-pack="${item.id}" class="flex min-w-0 flex-1 items-center gap-2.5 text-left">
+                      <span class="flex h-5 w-5 shrink-0 items-center justify-center rounded-md border transition ${
+                        item.checked ? 'border-teal-700 bg-teal-700 text-white' : 'border-slate-300 bg-white'
+                      }">
+                        ${item.checked ? '<i data-lucide="check" class="h-3.5 w-3.5"></i>' : ''}
+                      </span>
+                      <span class="truncate text-sm ${item.checked ? 'text-slate-400 line-through' : 'font-medium text-slate-800'}">${esc(item.text)}</span>
+                    </button>
+                    <button type="button" data-del-pack="${item.id}" class="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-slate-400 hover:bg-rose-50 hover:text-rose-600 no-print">
+                      <i data-lucide="x" class="h-3.5 w-3.5"></i>
+                    </button>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        return `
+          <div class="space-y-4">
+            <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-2xs">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h3 class="text-sm font-extrabold text-slate-900">Bavul Hazırlığı</h3>
+                  <p class="text-xs text-slate-500">${done}/${total} eşya hazır (%${pct})</p>
+                </div>
+                <button type="button" data-load-pack-preset class="inline-flex items-center gap-1.5 rounded-xl border border-teal-200 bg-teal-50 px-3 py-1.5 text-xs font-semibold text-teal-800 hover:bg-teal-100 no-print">
+                  <i data-lucide="wand-sparkles" class="h-3.5 w-3.5"></i>Temel Liste Ekle
+                </button>
+              </div>
+              <div class="mt-3 h-2 overflow-hidden rounded-full bg-slate-100">
+                <div class="h-full rounded-full bg-teal-600 transition-all" style="width:${pct}%"></div>
+              </div>
+
+              <form id="packingForm" class="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-12 no-print">
+                <input id="packText" required type="text" placeholder="Yeni eşya ekle..." class="rounded-xl border border-slate-200 px-3 py-2 text-xs focus:border-teal-600 focus:outline-none sm:col-span-6" />
+                <select id="packCat" class="rounded-xl border border-slate-200 bg-white px-2.5 py-2 text-xs focus:border-teal-600 focus:outline-none sm:col-span-4">
+                  ${PACK_CATEGORIES.map((c) => `<option value="${esc(c)}">${esc(c)}</option>`).join('')}
+                </select>
+                <button type="submit" class="rounded-xl bg-teal-700 px-3 py-2 text-xs font-semibold text-white hover:bg-teal-800 sm:col-span-2">Ekle</button>
+              </form>
+            </div>
+
+            ${grouped || `<div class="rounded-2xl border border-dashed border-slate-300 bg-white p-6 text-center text-xs text-slate-500">Bavul listen boş. Yukarıdan eşya veya temel liste ekleyebilirsin.</div>`}
+          </div>
+        `;
+      }
+
+      function renderNotesTab(trip) {
+        const n = trip.notes || { stayInfo: '', transportInfo: '', emergency: '', freeform: '' };
+        return `
+          <div class="space-y-4">
+            <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-2xs space-y-3.5">
+              <div>
+                <label class="mb-1 flex items-center gap-1.5 text-xs font-extrabold text-slate-700">
+                  <i data-lucide="bed-double" class="h-3.5 w-3.5 text-teal-700"></i>Konaklama & Adres Bilgileri
+                </label>
+                <textarea data-note-field="stayInfo" rows="2" placeholder="Otel adı, adresi, giriş/çıkış saati, rezervasyon kodu..." class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-teal-600 focus:outline-none">${esc(n.stayInfo)}</textarea>
+              </div>
+              <div>
+                <label class="mb-1 flex items-center gap-1.5 text-xs font-extrabold text-slate-700">
+                  <i data-lucide="plane" class="h-3.5 w-3.5 text-teal-700"></i>Ulaşım & PNR Kodları
+                </label>
+                <textarea data-note-field="transportInfo" rows="2" placeholder="Uçuş/otobüs saatleri, PNR kodu, araç kiralama..." class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-teal-600 focus:outline-none">${esc(n.transportInfo)}</textarea>
+              </div>
+              <div>
+                <label class="mb-1 flex items-center gap-1.5 text-xs font-extrabold text-slate-700">
+                  <i data-lucide="phone" class="h-3.5 w-3.5 text-teal-700"></i>Acil & Önemli Numaralar
+                </label>
+                <textarea data-note-field="emergency" rows="2" placeholder="Sigorta poliçesi, konsolosluk, yerel iletişim..." class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-teal-600 focus:outline-none">${esc(n.emergency)}</textarea>
+              </div>
+              <div>
+                <label class="mb-1 flex items-center gap-1.5 text-xs font-extrabold text-slate-700">
+                  <i data-lucide="sticky-note" class="h-3.5 w-3.5 text-teal-700"></i>Serbest Notlar & İpuçları
+                </label>
+                <textarea data-note-field="freeform" rows="5" placeholder="Denemek istediğin mekanlar, öneriler, hatırlatmalar..." class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-teal-600 focus:outline-none">${esc(n.freeform)}</textarea>
+              </div>
+              <p class="text-[11px] font-medium text-slate-400">Yazdığın notlar otomatik olarak bu cihazda kaydedilir.</p>
+            </div>
+          </div>
+        `;
+      }
+
+      function renderTripListModal() {
+        const body = document.getElementById('tripListBody');
+        body.innerHTML = state.trips.map((t) => {
+          const active = t.id === state.activeTripId;
+          return `
+            <div class="flex items-center justify-between gap-2 rounded-2xl border p-3 ${active ? 'border-teal-700 bg-teal-50/70' : 'border-slate-200 bg-white'}">
+              <button type="button" data-switch-trip="${t.id}" class="min-w-0 flex-1 text-left">
+                <p class="truncate text-sm font-extrabold text-slate-900">${esc(t.name)}</p>
+                <p class="mt-0.5 truncate text-xs text-slate-500">${esc(t.destination)} • ${esc(formatDateTr(t.startDate))}</p>
+              </button>
+              <div class="flex shrink-0 items-center gap-1">
+                ${active ? `<span class="rounded-full bg-teal-700 px-2 py-0.5 text-[10px] font-bold text-white">Aktif</span>` : ''}
+                ${state.trips.length > 1 ? `
+                  <button type="button" data-del-trip="${t.id}" title="Seyahati Sil" class="flex h-8 w-8 items-center justify-center rounded-lg text-slate-400 hover:bg-rose-50 hover:text-rose-600">
+                    <i data-lucide="trash-2" class="h-4 w-4"></i>
+                  </button>
+                ` : ''}
+              </div>
+            </div>
+          `;
+        }).join('');
+        refreshIcons();
+      }
+
+      function render() {
+        const trip = getActiveTrip();
+        if (!trip) return;
+        renderHeaderAndHero(trip);
+        renderNav();
+
+        const container = document.getElementById('tabContent');
+        if (state.activeTab === 'plan') container.innerHTML = renderPlanTab(trip);
+        else if (state.activeTab === 'budget') container.innerHTML = renderBudgetTab(trip);
+        else if (state.activeTab === 'packing') container.innerHTML = renderPackingTab(trip);
+        else container.innerHTML = renderNotesTab(trip);
+
+        refreshIcons();
+      }
+
+      function buildTripSummaryText(trip) {
+        const dayCount = getTripDayCount(trip);
+        const lines = [
+          `${trip.name} (${trip.destination})`,
+          `${formatDateTr(trip.startDate)} – ${formatDateTr(trip.endDate)} | ${dayCount} gün | ${trip.travelers} kişi`,
+          ''
+        ];
+        for (let d = 1; d <= dayCount; d++) {
+          const acts = trip.activities.filter((a) => a.day === d).sort((a, b) => (a.time || '').localeCompare(b.time || ''));
+          lines.push(`Gün ${d} (${formatShortDayTr(addDaysIso(trip.startDate, d - 1))}):`);
+          if (!acts.length) lines.push('  - (Henüz plan yok)');
+          acts.forEach((a) => {
+            const costStr = Number(a.cost) > 0 ? ` — ${formatMoney(a.cost, trip.currency)}` : '';
+            lines.push(`  - ${a.time || '--:--'} ${a.title}${a.location ? ` (${a.location})` : ''}${costStr}`);
+          });
+          lines.push('');
+        }
+        const totalAct = trip.activities.reduce((s, a) => s + (Number(a.cost) || 0), 0);
+        const totalExp = (trip.expenses || []).reduce((s, e) => s + (Number(e.amount) || 0), 0);
+        lines.push(`Toplam Bütçe/Harcama: ${formatMoney(totalAct + totalExp, trip.currency)} / ${formatMoney(trip.budget, trip.currency)}`);
+        return lines.join('\n');
+      }
+
+      function downloadJson(filename, data) {
+        const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+      }
+
+      // Event Bindings
+      document.querySelectorAll('.nav-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.activeTab = btn.dataset.tab;
+          render();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+      });
+
+      document.querySelectorAll('[data-close-modal]').forEach((btn) => {
+        btn.addEventListener('click', () => closeModal(btn.dataset.closeModal));
+      });
+
+      document.getElementById('openTripListBtn').addEventListener('click', () => {
+        renderTripListModal();
+        openModal('tripListModal');
+      });
+
+      document.getElementById('newTripBtn').addEventListener('click', () => {
+        document.getElementById('tripModalTitle').textContent = 'Yeni Seyahat';
+        document.getElementById('tripFormId').value = '';
+        document.getElementById('tName').value = '';
+        document.getElementById('tDestination').value = '';
+        const start = addDaysIso(todayIso(), 7);
+        document.getElementById('tStart').value = start;
+        document.getElementById('tEnd').value = addDaysIso(start, 2);
+        document.getElementById('tTravelers').value = 2;
+        document.getElementById('tBudget').value = 10000;
+        document.getElementById('tCurrency').value = '₺';
+        openModal('tripModal');
+      });
+
+      document.getElementById('editTripBtn').addEventListener('click', () => {
+        const trip = getActiveTrip();
+        document.getElementById('tripModalTitle').textContent = 'Seyahati Düzenle';
+        document.getElementById('tripFormId').value = trip.id;
+        document.getElementById('tName').value = trip.name;
+        document.getElementById('tDestination').value = trip.destination;
+        document.getElementById('tStart').value = trip.startDate;
+        document.getElementById('tEnd').value = trip.endDate;
+        document.getElementById('tTravelers').value = trip.travelers || 1;
+        document.getElementById('tBudget').value = trip.budget || 0;
+        document.getElementById('tCurrency').value = trip.currency || '₺';
+        openModal('tripModal');
+      });
+
+      document.getElementById('exportTripBtn').addEventListener('click', () => openModal('exportModal'));
+
+      document.getElementById('tripForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const id = document.getElementById('tripFormId').value;
+        const name = document.getElementById('tName').value.trim();
+        const destination = document.getElementById('tDestination').value.trim();
+        let startDate = document.getElementById('tStart').value;
+        let endDate = document.getElementById('tEnd').value;
+        if (endDate < startDate) endDate = startDate;
+        const travelers = Math.max(1, Number(document.getElementById('tTravelers').value) || 1);
+        const budget = Math.max(0, Number(document.getElementById('tBudget').value) || 0);
+        const currency = document.getElementById('tCurrency').value || '₺';
+
+        if (id) {
+          const trip = state.trips.find((t) => t.id === id);
+          if (trip) Object.assign(trip, { name, destination, startDate, endDate, travelers, budget, currency });
+          showToast('Seyahat güncellendi');
+        } else {
+          const nt = {
+            id: uid(),
+            name,
+            destination,
+            startDate,
+            endDate,
+            travelers,
+            budget,
+            currency,
+            extraDays: 0,
+            activities: [],
+            expenses: [],
+            packing: [],
+            notes: { stayInfo: '', transportInfo: '', emergency: '', freeform: '' }
+          };
+          state.trips.unshift(nt);
+          state.activeTripId = nt.id;
+          state.activeDay = 1;
+          state.activeTab = 'plan';
+          showToast('Yeni seyahat oluşturuldu');
+        }
+        saveState();
+        closeModal('tripModal');
+        render();
+      });
+
+      document.getElementById('activityForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const trip = getActiveTrip();
+        const id = document.getElementById('actId').value;
+        const payload = {
+          time: document.getElementById('actTime').value || '10:00',
+          category: document.getElementById('actCategory').value || 'sightseeing',
+          title: document.getElementById('actTitle').value.trim(),
+          location: document.getElementById('actLocation').value.trim(),
+          cost: Math.max(0, Number(document.getElementById('actCost').value) || 0),
+          note: document.getElementById('actNote').value.trim()
+        };
+        if (id) {
+          const item = trip.activities.find((a) => a.id === id);
+          if (item) Object.assign(item, payload);
+          showToast('Plan güncellendi');
+        } else {
+          trip.activities.push({ id: uid(), day: state.activeDay, done: false, ...payload });
+          showToast('Plan eklendi');
+        }
+        saveState();
+        closeModal('activityModal');
+        render();
+      });
+
+      document.getElementById('tripListBody').addEventListener('click', (e) => {
+        const sw = e.target.closest('[data-switch-trip]');
+        if (sw) {
+          state.activeTripId = sw.dataset.switchTrip;
+          state.activeDay = 1;
+          saveState();
+          closeModal('tripListModal');
+          render();
+          return;
+        }
+        const del = e.target.closest('[data-del-trip]');
+        if (del) {
+          const tid = del.dataset.delTrip;
+          const target = state.trips.find((t) => t.id === tid);
+          openConfirm('Seyahati sil?', `"${target?.name || ''}" planı ve tüm maddeleri silinecek.`, () => {
+            state.trips = state.trips.filter((t) => t.id !== tid);
+            if (state.activeTripId === tid && state.trips.length) state.activeTripId = state.trips[0].id;
+            saveState();
+            renderTripListModal();
+            render();
+            showToast('Seyahat silindi');
+          });
+        }
+      });
+
+      document.getElementById('confirmCancelBtn').addEventListener('click', () => {
+        state.pendingConfirm = null;
+        closeModal('confirmModal');
+      });
+
+      document.getElementById('confirmOkBtn').addEventListener('click', () => {
+        const fn = state.pendingConfirm;
+        state.pendingConfirm = null;
+        closeModal('confirmModal');
+        if (typeof fn === 'function') fn();
+      });
+
+      document.getElementById('copySummaryBtn').addEventListener('click', () => {
+        copyText(buildTripSummaryText(getActiveTrip()));
+        closeModal('exportModal');
+      });
+
+      document.getElementById('downloadTripJsonBtn').addEventListener('click', () => {
+        const trip = getActiveTrip();
+        downloadJson(`seyahat-${trip.name.toLowerCase().replace(/[^a-z0-9ğüşıöç]+/gi, '-')}.json`, trip);
+        closeModal('exportModal');
+        showToast('JSON indirildi');
+      });
+
+      document.getElementById('printTripBtn').addEventListener('click', () => {
+        closeModal('exportModal');
+        window.print();
+      });
+
+      document.getElementById('exportAllBtn').addEventListener('click', () => {
+        downloadJson('tum-seyahatler-yedek.json', { trips: state.trips });
+        showToast('Yedek indirildi');
+      });
+
+      document.getElementById('importJsonInput').addEventListener('change', (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(String(reader.result));
+            const incoming = Array.isArray(parsed.trips) ? parsed.trips : parsed.id && parsed.name ? [parsed] : null;
+            if (!incoming || !incoming.length) throw new Error('invalid');
+            incoming.forEach((t) => {
+              t.id = uid();
+              t.activities = Array.isArray(t.activities) ? t.activities : [];
+              t.expenses = Array.isArray(t.expenses) ? t.expenses : [];
+              t.packing = Array.isArray(t.packing) ? t.packing : [];
+              t.notes = t.notes || { stayInfo: '', transportInfo: '', emergency: '', freeform: '' };
+              state.trips.unshift(t);
+            });
+            state.activeTripId = state.trips[0].id;
+            saveState();
+            renderTripListModal();
+            render();
+            showToast(`${incoming.length} seyahat içe aktarıldı`);
+          } catch (err) {
+            showToast('Geçersiz JSON dosyası');
+          }
+          e.target.value = '';
+        };
+        reader.readAsText(file);
+      });
+
+      // Delegated events inside tabContent
+      const tabContent = document.getElementById('tabContent');
+
+      tabContent.addEventListener('click', (e) => {
+        const trip = getActiveTrip();
+
+        const dayBtn = e.target.closest('[data-select-day]');
+        if (dayBtn) {
+          state.activeDay = Number(dayBtn.dataset.selectDay);
+          render();
+          return;
+        }
+
+        if (e.target.closest('[data-add-extra-day]')) {
+          trip.extraDays = (Number(trip.extraDays) || 0) + 1;
+          state.activeDay = getTripDayCount(trip);
+          saveState();
+          render();
+          showToast('Yeni gün eklendi');
+          return;
+        }
+
+        if (e.target.closest('[data-open-add-act]')) {
+          document.getElementById('activityModalTitle').textContent = `Gün ${state.activeDay} — Plan Ekle`;
+          document.getElementById('actId').value = '';
+          document.getElementById('actTime').value = '10:00';
+          document.getElementById('actCategory').value = 'sightseeing';
+          document.getElementById('actTitle').value = '';
+          document.getElementById('actLocation').value = '';
+          document.getElementById('actCost').value = '';
+          document.getElementById('actNote').value = '';
+          openModal('activityModal');
+          return;
+        }
+
+        const toggleAct = e.target.closest('[data-toggle-act]');
+        if (toggleAct) {
+          const item = trip.activities.find((a) => a.id === toggleAct.dataset.toggleAct);
+          if (item) {
+            item.done = !item.done;
+            saveState();
+            render();
+          }
+          return;
+        }
+
+        const editAct = e.target.closest('[data-edit-act]');
+        if (editAct) {
+          const item = trip.activities.find((a) => a.id === editAct.dataset.editAct);
+          if (item) {
+            document.getElementById('activityModalTitle').textContent = 'Planı Düzenle';
+            document.getElementById('actId').value = item.id;
+            document.getElementById('actTime').value = item.time || '10:00';
+            document.getElementById('actCategory').value = item.category || 'sightseeing';
+            document.getElementById('actTitle').value = item.title || '';
+            document.getElementById('actLocation').value = item.location || '';
+            document.getElementById('actCost').value = item.cost || '';
+            document.getElementById('actNote').value = item.note || '';
+            openModal('activityModal');
+          }
+          return;
+        }
+
+        const delAct = e.target.closest('[data-del-act]');
+        if (delAct) {
+          trip.activities = trip.activities.filter((a) => a.id !== delAct.dataset.delAct);
+          saveState();
+          render();
+          showToast('Plan silindi');
+          return;
+        }
+
+        const delExp = e.target.closest('[data-del-exp]');
+        if (delExp) {
+          trip.expenses = (trip.expenses || []).filter((x) => x.id !== delExp.dataset.delExp);
+          saveState();
+          render();
+          showToast('Harcama silindi');
+          return;
+        }
+
+        const togglePack = e.target.closest('[data-toggle-pack]');
+        if (togglePack) {
+          const item = (trip.packing || []).find((p) => p.id === togglePack.dataset.togglePack);
+          if (item) {
+            item.checked = !item.checked;
+            saveState();
+            render();
+          }
+          return;
+        }
+
+        const delPack = e.target.closest('[data-del-pack]');
+        if (delPack) {
+          trip.packing = (trip.packing || []).filter((p) => p.id !== delPack.dataset.delPack);
+          saveState();
+          render();
+          return;
+        }
+
+        if (e.target.closest('[data-load-pack-preset]')) {
+          trip.packing = trip.packing || [];
+          const existing = new Set(trip.packing.map((p) => p.text.toLocaleLowerCase('tr-TR')));
+          let added = 0;
+          PRESET_PACKING.forEach((p) => {
+            if (!existing.has(p.text.toLocaleLowerCase('tr-TR'))) {
+              trip.packing.push({ id: uid(), category: p.category, text: p.text, checked: false });
+              added++;
+            }
+          });
+          saveState();
+          render();
+          showToast(added > 0 ? `${added} temel eşya eklendi` : 'Temel liste zaten ekli');
+        }
+      });
+
+      tabContent.addEventListener('submit', (e) => {
+        const trip = getActiveTrip();
+        if (e.target.id === 'expenseForm') {
+          e.preventDefault();
+          const title = document.getElementById('expTitle').value.trim();
+          const category = document.getElementById('expCategory').value || 'food';
+          const amount = Math.max(1, Number(document.getElementById('expAmount').value) || 0);
+          trip.expenses = trip.expenses || [];
+          trip.expenses.unshift({ id: uid(), title, category, amount, date: todayIso() });
+          saveState();
+          render();
+          showToast('Harcama eklendi');
+          return;
+        }
+        if (e.target.id === 'packingForm') {
+          e.preventDefault();
+          const text = document.getElementById('packText').value.trim();
+          const category = document.getElementById('packCat').value || 'Diğer';
+          trip.packing = trip.packing || [];
+          trip.packing.push({ id: uid(), category, text, checked: false });
+          saveState();
+          render();
+          showToast('Eşya eklendi');
+        }
+      });
+
+      tabContent.addEventListener('input', (e) => {
+        const field = e.target.dataset?.noteField;
+        if (!field) return;
+        const trip = getActiveTrip();
+        trip.notes = trip.notes || { stayInfo: '', transportInfo: '', emergency: '', freeform: '' };
+        trip.notes[field] = e.target.value;
+        saveState();
+      });
+
+      render();
+    })();
+  </script>
+</body>
+</html>
